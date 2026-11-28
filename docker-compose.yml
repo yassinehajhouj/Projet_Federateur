@@ -1,0 +1,88 @@
+name: learntea
+
+x-common-env: &common-env
+  env_file: .env
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 5s
+      retries: 10
+    ports: ["5432:5432"]
+
+  mongo:
+    image: mongo:7
+    volumes: [mongo_data:/data/db]
+    ports: ["27017:27017"]
+
+  chroma:
+    image: chromadb/chroma:0.5.23
+    volumes: [chroma_data:/chroma/chroma]
+    ports: ["8000:8000"]
+
+  redis:
+    image: redis:7-alpine
+
+  auth:
+    <<: *common-env
+    build: ./backend/auth_service
+    environment: { POSTGRES_DB: learntea_auth }
+    depends_on: { postgres: { condition: service_healthy } }
+    ports: ["8001:8001"]
+
+  learning:
+    <<: *common-env
+    build: ./backend/learning_service
+    environment: { POSTGRES_DB: learntea_learning }
+    depends_on: { postgres: { condition: service_healthy } }
+    volumes: [media_data:/app/media]
+    ports: ["8002:8002"]
+
+  ai:
+    <<: *common-env
+    build: ./backend/ai_service
+    depends_on: [mongo, chroma]
+    volumes: [hf_cache:/root/.cache/huggingface]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["8003:8003"]
+
+  quiz:
+    <<: *common-env
+    build: ./backend/quiz_service
+    environment: { POSTGRES_DB: learntea_quiz }
+    depends_on: { postgres: { condition: service_healthy } }
+    ports: ["8004:8004"]
+
+  reco:
+    <<: *common-env
+    build: ./backend/reco_service
+    depends_on: { postgres: { condition: service_healthy } }
+    ports: ["8005:8005"]
+
+  analytics:
+    <<: *common-env
+    build: ./backend/analytics_service
+    depends_on: { postgres: { condition: service_healthy } }
+    ports: ["8006:8006"]
+
+  # Passerelle unique : sert le frontend React et route /api/* vers les microservices.
+  gateway:
+    build: { context: ., dockerfile: infra/gateway/Dockerfile }
+    depends_on: [auth, learning, ai, quiz, reco, analytics]
+    ports: ["8080:80"]
+
+volumes:
+  hf_cache:
+  pg_data:
+  mongo_data:
+  chroma_data:
+  media_data:

@@ -1,31 +1,14 @@
-import React from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import { homeFor, useAuth } from '../context/AuthContext'
+import { PageLoader } from './ui'
 
-export default function ProtectedRoute({ allowedRoles = [] }) {
-  const { user, loading } = useAuth();
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-4 border-teal-500 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-sm text-slate-500 font-medium">Chargement de votre session...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
-
-  if (allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
-    // Redirect based on user's actual role
-    if (user.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
-    if (user.role === 'enseignant') return <Navigate to="/teacher/dashboard" replace />;
-    return <Navigate to="/student/dashboard" replace />;
-  }
-
-  return <Outlet />;
+/** Protège un groupe de routes : authentification, rôles autorisés, onboarding obligatoire pour les apprenants. */
+export default function ProtectedRoute({ roles }) {
+  const { user, loading } = useAuth()
+  const location = useLocation()
+  if (loading) return <PageLoader />
+  if (!user) return <Navigate to="/login" state={{ from: location }} replace />
+  if (roles && !roles.includes(user.role)) return <Navigate to={homeFor(user)} replace />
+  if (user.role === 'USER' && !user.onboarding_completed && location.pathname !== '/onboarding') return <Navigate to="/onboarding" replace />
+  return <Outlet />
 }

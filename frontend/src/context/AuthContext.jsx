@@ -1,60 +1,47 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { api } from '../services/api';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { authApi } from '../api'
+import { tokenStore } from '../api/client'
 
-const AuthContext = createContext(null);
+const AuthContext = createContext(null)
+export const useAuth = () => useContext(AuthContext)
 
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(() => localStorage.getItem('learntae_token'));
-  const [loading, setLoading] = useState(true);
+export const homeFor = (user) => {
+  if (!user) return '/login'
+  if (user.role === 'ADMIN') return '/admin'
+  if (user.role === 'TEACHER') return '/teacher'
+  return user.onboarding_completed ? '/' : '/onboarding'
+}
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(!!tokenStore.get())
+
+  const refreshUser = useCallback(async () => {
+    const me = await authApi.me()
+    setUser(me)
+    return me
+  }, [])
 
   useEffect(() => {
-    async function loadUser() {
-      if (token) {
-        try {
-          const userData = await api.getMe();
-          setUser(userData);
-        } catch (err) {
-          console.error("Session expired or invalid:", err);
-          logout();
-        }
-      }
-      setLoading(false);
-    }
-    loadUser();
-  }, [token]);
+    if (tokenStore.get()) refreshUser().catch(() => tokenStore.clear()).finally(() => setLoading(false))
+    const onLogout = () => setUser(null)
+    window.addEventListener('learntea:logout', onLogout)
+    return () => window.removeEventListener('learntea:logout', onLogout)
+  }, [refreshUser])
 
-  const login = async (email, password) => {
-    const data = await api.login(email, password);
-    localStorage.setItem('learntae_token', data.access_token);
-    setToken(data.access_token);
-    setUser(data.user);
-    return data.user;
-  };
+  const accept = useCallback((payload) => {
+    tokenStore.set({ access: payload.access, refresh: payload.refresh })
+    setUser(payload.user)
+    return payload.user
+  }, [])
 
-  const register = async (userData) => {
-    const data = await api.register(userData);
-    localStorage.setItem('learntae_token', data.access_token);
-    setToken(data.access_token);
-    setUser(data.user);
-    return data.user;
-  };
+  const value = useMemo(() => ({
+    user, loading, refreshUser,
+    login: async (email, password) => accept(await authApi.login({ email, password })),
+    register: async (form) => accept(await authApi.register(form)),
+    google: async (credential) => accept(await authApi.google(credential)),
+    logout: () => { tokenStore.clear(); setUser(null) },
+  }), [user, loading, refreshUser, accept])
 
-  const logout = () => {
-    localStorage.removeItem('learntae_token');
-    setToken(null);
-    setUser(null);
-  };
-
-  const updateUser = (updatedUser) => {
-    setUser(updatedUser);
-  };
-
-  return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout, updateUser }}>
-      {children}
-    </AuthContext.Provider>
-  );
-};
-
-export const useAuth = () => useContext(AuthContext);
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
