@@ -112,7 +112,7 @@ class PasswordResetRequestView(ThrottledAuthView):
             uid = urlsafe_base64_encode(force_bytes(user.pk))
             token = default_token_generator.make_token(user)
             link = f"{settings.FRONTEND_URL}/reset-password?uid={uid}&token={token}"
-            send_mail("LearnTEA — Réinitialisation du mot de passe",
+            send_mail("LearnIT — Réinitialisation du mot de passe",
                       f"Pour choisir un nouveau mot de passe, ouvrez : {link}\nCe lien expire sous 3 jours.",
                       settings.DEFAULT_FROM_EMAIL, [user.email])
         # Réponse identique que le compte existe ou non (pas d'énumération d'e-mails).

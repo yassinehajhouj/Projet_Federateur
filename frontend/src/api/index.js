@@ -33,6 +33,7 @@ export const learningApi = {
   meta: () => d(api.get('/learning/meta/', { params: { all: 1 } })),
   reportCourse: (id, b) => d(api.post(`/learning/courses/${id}/reports/`, b)),
   catalog: (params) => d(api.get('/learning/courses/', { params })),
+  courseSummary: (id) => d(api.get(`/learning/courses/${id}/summary/`)),
   course: (id) => d(api.get(`/learning/courses/${id}/`)),
   enroll: (id) => d(api.post(`/learning/courses/${id}/enroll/`)),
   report: (id) => d(api.get(`/learning/courses/${id}/report/`)),
@@ -81,7 +82,7 @@ export const aiApi = {
   conversations: (course_id) => d(api.get('/ai/conversations', { params: { course_id } })),
   conversation: (id) => d(api.get(`/ai/conversations/${id}`)),
   deleteConversation: (id) => d(api.delete(`/ai/conversations/${id}`)),
-  courseSummary: (id) => d(api.post(`/ai/courses/${id}/summary`)),
+  courseAiSummary: (id) => d(api.post(`/ai/courses/${id}/summary`)),
   stats: () => d(api.get('/ai/admin/stats')),
 }
 

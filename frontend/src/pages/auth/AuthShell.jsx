@@ -4,7 +4,7 @@ export default function AuthShell({ title, subtitle, children, footer }) {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-primary-700 via-primary-600 to-secondary-600 p-12 text-white lg:flex">
-        <div className="flex items-center gap-2 text-xl font-extrabold">LearnTEA</div>
+        <div className="flex items-center gap-2 text-xl font-extrabold">LearnIT</div>
         <div>
           <h2 className="text-4xl font-bold leading-tight">Votre prochaine étape<br />commence ici.</h2>
           <p className="mt-4 max-w-md text-primary-100">Parcours adaptatifs, quiz générés à partir de vos cours et assistant IA qui connaît vos supports pédagogiques.</p>

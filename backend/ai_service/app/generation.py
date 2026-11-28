@@ -4,7 +4,7 @@ from fastapi import HTTPException
 from .llm import LLM, parse_json
 
 SYSTEM_BASE = (
-    "Tu es l'assistant pédagogique de la plateforme LearnTEA. Réponds en français, de façon claire et structurée. "
+    "Tu es l'assistant pédagogique de la plateforme LearnIT. Réponds en français, de façon claire et structurée. "
     "Appuie-toi UNIQUEMENT sur le contexte fourni (extraits des supports du cours). "
     "Si l'information n'est pas dans le contexte, dis-le honnêtement au lieu d'inventer."
 )

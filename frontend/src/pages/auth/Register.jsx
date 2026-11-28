@@ -32,7 +32,7 @@ export default function Register() {
   }
 
   return (
-    <AuthShell title="Créer votre compte" subtitle="Rejoignez LearnTEA et personnalisez votre apprentissage."
+    <AuthShell title="Créer votre compte" subtitle="Rejoignez LearnIT et personnalisez votre apprentissage."
       footer={<>Déjà inscrit ? <Link to="/login" className="font-semibold text-primary-600 hover:underline">Se connecter</Link></>}>
       <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Type de compte">
         {[['USER', 'Apprenant', 'Je veux suivre des cours'], ['TEACHER', 'Enseignant', 'Je veux publier des cours']].map(([v, t, d]) => (

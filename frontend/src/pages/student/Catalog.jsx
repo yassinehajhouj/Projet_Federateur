@@ -50,7 +50,7 @@ export default function Catalog() {
       <ErrorBox>{error}</ErrorBox>
       {!courses && !error ? <PageLoader /> : courses?.length === 0 ? <Empty title="Aucun cours trouvé">Modifiez vos filtres ou votre recherche.</Empty> : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {courses?.map((c, i) => <CourseCard key={c.id} course={c} index={i} onSummary={c.enrolled ? setSummaryFor : null} />)}
+          {courses?.map((c, i) => <CourseCard key={c.id} course={c} index={i} onSummary={setSummaryFor} />)}
         </div>
       )}
       <SummaryModal course={summaryFor} onClose={() => setSummaryFor(null)} />

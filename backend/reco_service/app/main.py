@@ -9,7 +9,7 @@ from .db import AUTH, LEARNING, QUIZ, rows
 from .engine import DOMAIN_LABEL, recommend
 from .security import CurrentUser, require_roles
 
-app = FastAPI(title="LearnTEA recommender", version="1.0.0")
+app = FastAPI(title="LearnIT recommender", version="1.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["*"], allow_headers=["*"])
 
 

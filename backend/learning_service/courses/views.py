@@ -110,8 +110,19 @@ class CourseDetailView(APIView):
             chapters=chapters, enrolled=bool(enrollment),
             progress=services.progress_percent(enrollment) if enrollment else 0,
             completed=bool(enrollment and enrollment.completed_at), can_manage=manager,
+            summary=services.build_summary(course),
         )
         return Response(data)
+
+
+class CourseSummaryView(APIView):
+    """Résumé généré automatiquement pour un cours publié (ou pour son gestionnaire)."""
+
+    def get(self, request, pk):
+        course = get_object_or_404(Course.objects.prefetch_related("chapters"), pk=pk)
+        if course.status != Course.Status.PUBLISHED and not can_manage(request.user, course):
+            return Response({"detail": "Cours introuvable."}, status=404)
+        return Response({"summary": services.build_summary(course)})
 
 
 class EnrollView(APIView):
@@ -550,7 +561,21 @@ class InternalAccessView(APIView):
         if course is None:
             return Response({"exists": False, "allowed": False})
         enrolled = Enrollment.objects.filter(user_id=user_id, course=course).exists()
-        return Response({"exists": True, "allowed": enrolled, "owner": course.teacher_id == user_id, "title": course.title})
+        return Response({"exists": True, "allowed": enrolled, "owner": course.teacher_id == user_id, "title": course.title,
+                         "published": course.status == Course.Status.PUBLISHED})
+
+
+class InternalCourseMaterialView(APIView):
+    """Contenu textuel d'un cours (description, objectifs, chapitres) : contexte de repli du chatbot."""
+
+    authentication_classes = []
+    permission_classes = [IsInternalService]
+
+    def get(self, request, pk):
+        course = get_object_or_404(Course.objects.prefetch_related("chapters"), pk=pk)
+        return Response({"title": course.title, "description": course.description, "objectives": course.objectives,
+                         "chapters": [{"id": c.id, "order": c.order, "title": c.title, "content": c.content,
+                                       "examples": c.examples, "exercises": c.exercises} for c in course.chapters.all()]})
 
 
 class InternalProgressView(APIView):

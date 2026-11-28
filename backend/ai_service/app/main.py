@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from . import generation
-from .clients import LearningClient, Timer, ensure_course_access, get_learning, get_store
+from .clients import LearningClient, Timer, ensure_course_access, get_learning, get_store, material_chunks
 from .config import settings
 from .extract import chunk_pages, extract_pages
 from .llm import LLM, get_llm
@@ -14,7 +14,7 @@ from .local_backends import LocalVectorStore as VectorStore, SqliteStore as Stor
 from .vectorstore import get_vectors
 
 log = logging.getLogger("ai")
-app = FastAPI(title="LearnTEA AI service", version="1.0.0")
+app = FastAPI(title="LearnIT AI service", version="1.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["*"], allow_headers=["*"])
 
 MAX_FILE_BYTES = 20 * 1024 * 1024
@@ -84,6 +84,8 @@ def chat(body: ChatIn, user: CurrentUser = Depends(current_user), learning: Lear
     query = body.message or "résumé des points clés du cours"
     # Le RAG n'interroge QUE la collection de ce cours.
     chunks = vectors.course_sample(body.course_id, 20) if body.action == "summary" else vectors.query(body.course_id, query, k=5)
+    if not chunks:
+        chunks = material_chunks(learning, body.course_id)
     with Timer() as t:
         text = generation.answer(llm, body.action, body.message, chunks, history)
     sources = generation.sources_of(chunks)
@@ -132,7 +134,7 @@ def course_summary(course_id: int, user: CurrentUser = Depends(current_user), le
     cached = store.get_cache(key)
     if cached:
         return {"summary": cached["text"], "cached": True}
-    chunks = vectors.course_sample(course_id, 25)
+    chunks = vectors.course_sample(course_id, 25) or material_chunks(learning, course_id)
     with Timer() as t:
         text = generation.answer(llm, "summary", "", chunks, [])
     store.set_cache(key, {"text": text})

@@ -1,5 +1,5 @@
 ﻿<#
-.SYNOPSIS  Lance LearnTEA directement sur votre PC (sans Docker), avec un modèle d'IA dans le cloud.
+.SYNOPSIS  Lance LearnIT directement sur votre PC (sans Docker), avec un modèle d'IA dans le cloud.
 .DESCRIPTION
   Bases SQLite (dossier .\data), stockage vectoriel local, LLM et embeddings via API cloud (clés dans .env.local).
   Démarre : auth :8001, learning :8002, ai :8003, quiz :8004, reco :8005, analytics :8006, frontend :5173.
@@ -38,7 +38,7 @@ function Stop-All {
     }
 }
 
-if ($Stop)  { Step 'Arrêt de LearnTEA'; Stop-All; Ok 'Arrêté (données conservées dans .\data)'; exit 0 }
+if ($Stop)  { Step 'Arrêt de LearnIT'; Stop-All; Ok 'Arrêté (données conservées dans .\data)'; exit 0 }
 if ($Reset) {
     if ((Read-Host 'Efface TOUTES les données locales (comptes, cours, documents). Taper OUI') -ne 'OUI') { Warn 'Annulé.'; exit 0 }
     Stop-All; Remove-Item $Data, $Logs -Recurse -Force -ErrorAction SilentlyContinue; Ok 'Données effacées'; exit 0
@@ -142,7 +142,7 @@ if ($AdminEmail) {
         $AdminPassword = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
     }
     $env:DJANGO_SUPERUSER_EMAIL = $AdminEmail; $env:DJANGO_SUPERUSER_PASSWORD = $AdminPassword
-    $env:DJANGO_SUPERUSER_FIRST_NAME = 'Admin'; $env:DJANGO_SUPERUSER_LAST_NAME = 'LearnTEA'
+    $env:DJANGO_SUPERUSER_FIRST_NAME = 'Admin'; $env:DJANGO_SUPERUSER_LAST_NAME = 'LearnIT'
     Push-Location (Join-Path $Root 'backend\auth_service')
     Run-Native { & $Py manage.py createsuperuser --noinput *> $null }
     $code = $LASTEXITCODE
@@ -152,6 +152,6 @@ if ($AdminEmail) {
 }
 
 if ($bad.Count) { Write-Host "`n  Démarrage partiel : $($bad -join ', ') en échec. Logs : .\logs" -ForegroundColor Yellow }
-Write-Host "`n  LearnTEA est prêt :  $Url" -ForegroundColor Green
+Write-Host "`n  LearnIT est prêt :  $Url" -ForegroundColor Green
 Write-Host '  Arrêter : .\start-local.ps1 -Stop      Logs : dossier .\logs' -ForegroundColor DarkGray
 if (-not $NoBrowser) { Start-Process $Url }

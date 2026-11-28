@@ -41,7 +41,7 @@ export function CertificateView() {
     <div className="page max-w-3xl">
       <div className="no-print mb-4 flex justify-between"><Link to="/certificates" className="btn-ghost">← Mes certificats</Link><button className="btn-primary" onClick={() => window.print()}><Printer className="h-4 w-4" />Imprimer / PDF</button></div>
       <div className="relative overflow-hidden rounded-3xl border-[10px] border-double border-secondary-200 bg-white p-10 text-center shadow-card sm:p-14">
-        <p className="text-lg font-extrabold"><span className="text-primary-600">Learn</span><span className="text-secondary-600">TEA</span></p>
+        <p className="text-lg font-extrabold"><span className="text-primary-600">Learn</span><span className="text-secondary-600">IT</span></p>
         <h1 className="mt-6 text-3xl font-bold tracking-tight sm:text-4xl">Certificat de réussite</h1>
         <p className="mt-8 text-sm text-ink-soft">Ce certificat est décerné à</p>
         <p className="mt-2 text-3xl font-bold text-secondary-700">{user.first_name} {user.last_name}</p>

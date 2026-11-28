@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .db import AUTH, LEARNING, QUIZ, rows
 from .security import CurrentUser, current_user, require_roles
 
-app = FastAPI(title="LearnTEA learning analytics", version="1.0.0")
+app = FastAPI(title="LearnIT learning analytics", version="1.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["*"], allow_headers=["*"])
 
 PASS = 7

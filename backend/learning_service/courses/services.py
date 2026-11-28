@@ -1,8 +1,10 @@
 """Logique de progression et de déblocage (règles pédagogiques du parcours adaptatif)."""
+import re
+
 from django.db import transaction
 from django.utils import timezone
 
-from .models import Certificate, ChapterProgress, Enrollment
+from .models import Certificate, ChapterProgress, Enrollment, LevelRef
 
 PASS_SCORE = 7
 
@@ -99,3 +101,33 @@ def apply_quiz_result(user_id, chapter, kind, score, duration_seconds=0):
         "course_completed": enrollment.completed_at is not None,
         "certificate_code": str(certificate.code) if certificate else None,
     }
+
+
+def _first_sentence(text: str, limit: int = 180) -> str:
+    text = re.sub(r"\s+", " ", (text or "").strip())
+    m = re.match(r"(.+?[.!?])(\s|$)", text)
+    return (m.group(1) if m else text)[:limit].strip()
+
+
+def build_summary(course) -> str:
+    """Résumé automatique d'un cours, construit à partir de sa description, ses objectifs et ses chapitres."""
+    parts = [course.description.strip()]
+    if course.objectives.strip():
+        parts.append("Objectifs :\n" + course.objectives.strip())
+    chapters = list(course.chapters.all())
+    if chapters:
+        desc = re.sub(r"\s+", " ", course.description).strip()
+        lines = []
+        for ch in chapters:
+            line = f"- Chapitre {ch.order} : {ch.title}"
+            sentence = _first_sentence(ch.content)
+            if sentence and sentence not in desc:
+                line += f" — {sentence}"
+            lines.append(line)
+        parts.append("Points clés du programme :\n" + "\n".join(lines))
+    level = LevelRef.objects.filter(code=course.level).values_list("label", flat=True).first() or course.level
+    meta = f"Niveau : {level}"
+    if course.duration_minutes:
+        meta += f" · Durée estimée : {course.duration_minutes} min"
+    parts.append(meta + f" · {len(chapters)} chapitre(s)")
+    return "\n\n".join(p for p in parts if p)

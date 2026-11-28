@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, Pie, PieChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Award, BookCheck, BookOpen, ClipboardCheck, GraduationCap, UserCog, Users } from 'lucide-react'
+import { Award, BookCheck, Flag, BookOpen, ClipboardCheck, GraduationCap, UserCog, Users } from 'lucide-react'
 import { analyticsApi, authApi, learningApi } from '../../api'
 import { CHART_COLORS, ChartCard, PageHeader, PageLoader, Stat } from '../../components/ui'
 import { DOMAINS } from '../../lib/labels'
@@ -25,6 +25,7 @@ export default function AdminDashboard() {
         <Stat label="Cours terminés" value={learning?.completed ?? '—'} hint={`${learning?.enrollments ?? 0} inscriptions`} icon={Award} tone="bg-emerald-50 text-emerald-600" />
         <Stat label="Quiz réalisés" value={analytics?.quizzes_done ?? '—'} hint={analytics?.avg_score != null ? `moyenne ${analytics.avg_score}/10` : undefined} icon={ClipboardCheck} tone="bg-rose-50 text-rose-600" />
         <Stat label="Certificats délivrés" value={learning?.certificates ?? '—'} icon={Award} tone="bg-primary-50 text-primary-600" />
+        <Stat label="Signalements ouverts" value={learning?.reports_open ?? '—'} icon={Flag} tone="bg-red-50 text-red-600" />
       </div>
       <div className="grid gap-6 lg:grid-cols-3">
         <ChartCard title="Activité des 30 derniers jours" subtitle="Quiz passés et nouvelles inscriptions" className="lg:col-span-2">

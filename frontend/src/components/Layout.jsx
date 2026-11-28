@@ -38,7 +38,7 @@ export function Logo({ className = '' }) {
     <div className={`flex items-center gap-2 ${className}`}>
       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary-600 to-secondary-600 text-white"><GraduationCap className="h-5 w-5" /></span>
       <div className="leading-tight">
-        <p className="text-lg font-extrabold tracking-tight"><span className="text-primary-600">Learn</span><span className="text-secondary-600">TEA</span></p>
+        <p className="text-lg font-extrabold tracking-tight"><span className="text-primary-600">Learn</span><span className="text-secondary-600">IT</span></p>
         <p className="text-[9px] font-semibold uppercase tracking-wider text-ink-mute">Apprenez à votre rythme</p>
       </div>
     </div>

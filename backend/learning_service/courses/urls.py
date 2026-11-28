@@ -7,6 +7,7 @@ urlpatterns = [
     # Apprenant
     path("courses/", v.CatalogView.as_view()),
     path("courses/<int:pk>/", v.CourseDetailView.as_view()),
+    path("courses/<int:pk>/summary/", v.CourseSummaryView.as_view()),
     path("courses/<int:pk>/enroll/", v.EnrollView.as_view()),
     path("courses/<int:pk>/report/", v.CourseReportView.as_view()),
     path("courses/<int:pk>/reports/", v.CourseReportCreateView.as_view()),
@@ -38,6 +39,7 @@ urlpatterns = [
     # Interne
     path("internal/chapters/<int:pk>/", v.InternalChapterView.as_view()),
     path("internal/chapters/<int:pk>/access/", v.InternalChapterAccessView.as_view()),
+    path("internal/courses/<int:pk>/material/", v.InternalCourseMaterialView.as_view()),
     path("internal/access/", v.InternalAccessView.as_view()),
     path("internal/progress/", v.InternalProgressView.as_view()),
 ]

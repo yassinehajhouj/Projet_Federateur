@@ -1,4 +1,4 @@
-# LearnTEA — Architecture globale (Phase 1)
+# LearnIT — Architecture globale (Phase 1)
 
 ## 1. Vue d'ensemble
 
@@ -101,7 +101,7 @@
 Chaque service est sans état (processus indépendant). Local : SQLite + vecteurs SQLite, LLM/embeddings via API cloud. Prod : PostgreSQL managé (variables `POSTGRES_*`), stockage objet S3-compatible pour les documents (`django-storages`), secrets via le gestionnaire du cloud.
 
 ## 7. Design (d'après les maquettes fournies)
-- Marque : **LearnIT / LearnTEA**, sidebar à gauche, en-tête « Student/Instructor space / page », cartes à coins arrondis (`rounded-2xl`), fond `#F7F8FC`.
+- Marque : **LearnIT**, sidebar à gauche, en-tête « Student/Instructor space / page », cartes à coins arrondis (`rounded-2xl`), fond `#F7F8FC`.
 - Tokens Tailwind : `primary #2563EB` (bleu), `secondary #6D4AD6` (violet), `ink #1F1B3A`, `surface #FFFFFF`, accents de catégorie (Data violet clair, Math vert, Dev bleu, Visualisation orange, Design rose, Business vert).
 - Espace apprenant : bannière « Votre prochaine étape commence ici », recherche ⌘K, filtres par domaine (pills), grille de cartes numérotées avec « Reprendre/Explorer » + « Générer un résumé », section « Recommandé pour vous ».
 - Espace enseignant : KPI (cours publiés, inscrits, taux de réussite, contenus à relire), tableau « Mes cours » avec progression moyenne, carte « Studio IA » (document source + type de quiz → « Générer un brouillon »), file « À relire avant publication » (contrôle humain du contenu généré), résultats par concept.
