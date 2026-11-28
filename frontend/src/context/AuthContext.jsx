@@ -39,7 +39,7 @@ export function AuthProvider({ children }) {
     user, loading, refreshUser,
     login: async (email, password) => accept(await authApi.login({ email, password })),
     register: async (form) => accept(await authApi.register(form)),
-    google: async (credential) => accept(await authApi.google(credential)),
+    google: async (credential, accountType) => accept(await authApi.google(credential, accountType)),
     logout: () => { tokenStore.clear(); setUser(null) },
   }), [user, loading, refreshUser, accept])
 

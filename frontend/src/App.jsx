@@ -3,6 +3,9 @@ import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import AdminAI from './pages/admin/AdminAI'
 import AdminDashboard from './pages/admin/AdminDashboard'
+import AdminActivity from './pages/admin/AdminActivity'
+import AdminReports from './pages/admin/AdminReports'
+import AdminTaxonomy from './pages/admin/AdminTaxonomy'
 import AdminUsers from './pages/admin/AdminUsers'
 import ForgotPassword from './pages/auth/ForgotPassword'
 import Login from './pages/auth/Login'
@@ -68,6 +71,9 @@ export default function App() {
           <Route path="/admin/courses/:id" element={<CourseEditor />} />
           <Route path="/admin/courses/:id/stats" element={<CourseStats />} />
           <Route path="/admin/ai" element={<AdminAI />} />
+          <Route path="/admin/taxonomy" element={<AdminTaxonomy />} />
+          <Route path="/admin/reports" element={<AdminReports />} />
+          <Route path="/admin/activity" element={<AdminActivity />} />
         </Route>
       </Route>
 

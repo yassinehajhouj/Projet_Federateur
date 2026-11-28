@@ -7,6 +7,25 @@ export const DOMAINS = {
 
 export const LEVELS = { BEGINNER: 'Débutant', INTERMEDIATE: 'Intermédiaire', ADVANCED: 'Avancé' }
 
+// Référentiel dynamique : domaines / niveaux / catégories gérés par l'administrateur (chargés depuis /learning/meta).
+const TONES = ['bg-amber-50 text-amber-700', 'bg-sky-50 text-sky-700', 'bg-orange-50 text-orange-700', 'bg-teal-50 text-teal-700', 'bg-fuchsia-50 text-fuchsia-700']
+export const META = { categories: [], teachers: [] }
+
+export function applyMeta(meta) {
+  if (!meta) return
+  meta.domains?.forEach((d, i) => {
+    const prev = DOMAINS[d.value]
+    const tone = prev?.tone || TONES[i % TONES.length]
+    DOMAINS[d.value] = { label: d.label, short: d.short || d.label, tone, band: tone, active: d.active !== false }
+  })
+  meta.levels?.forEach((l) => { LEVELS[l.value] = l.label })
+  META.categories = meta.categories || []
+  META.teachers = meta.teachers || []
+}
+
+/** Domaines proposés dans les formulaires (les domaines désactivés restent affichables sur les anciens cours). */
+export const activeDomains = () => Object.entries(DOMAINS).filter(([, d]) => d.active !== false)
+
 export const STATUS = {
   DRAFT: { label: 'Brouillon', tone: 'bg-slate-100 text-slate-600' },
   PENDING: { label: 'En attente', tone: 'bg-amber-50 text-amber-700' },

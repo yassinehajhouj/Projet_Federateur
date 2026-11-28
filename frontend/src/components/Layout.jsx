@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Award, BookOpen, Bot, GraduationCap, LayoutDashboard, LibraryBig, LogOut, Menu, Settings, ShieldCheck, Users, X, BarChart3, UserCircle,
+  Activity, Award, BookOpen, Bot, Flag, GraduationCap, LayoutDashboard, LibraryBig, LogOut, Menu, Settings, ShieldCheck, Tags, Users, X, BarChart3, UserCircle,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { ROLES } from '../lib/labels'
@@ -23,6 +23,9 @@ const NAV = {
     { to: '/admin', label: 'Vue d’ensemble', icon: BarChart3, end: true },
     { to: '/admin/users', label: 'Utilisateurs', icon: Users },
     { to: '/admin/courses', label: 'Cours', icon: BookOpen },
+    { to: '/admin/taxonomy', label: 'Référentiels', icon: Tags },
+    { to: '/admin/reports', label: 'Signalements', icon: Flag },
+    { to: '/admin/activity', label: 'Activité', icon: Activity },
     { to: '/admin/ai', label: 'Supervision IA', icon: Bot },
     { to: '/profile', label: 'Profil', icon: Settings },
   ],
@@ -89,9 +92,10 @@ export default function Layout() {
               <p className="text-sm font-semibold leading-tight">{user.first_name} {user.last_name}</p>
               <p className="text-xs text-ink-mute">{ROLES[user.role]}</p>
             </div>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary-100 text-sm font-bold text-secondary-700">
-              {(user.first_name?.[0] || '?').toUpperCase()}{(user.last_name?.[0] || '').toUpperCase()}
-            </span>
+            <NavLink to="/profile" aria-label="Mon profil">{user.avatar ? <img src={user.avatar} alt="" className="h-9 w-9 rounded-full object-cover" /> : (
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary-100 text-sm font-bold text-secondary-700">
+                {(user.first_name?.[0] || '?').toUpperCase()}{(user.last_name?.[0] || '').toUpperCase()}
+              </span>)}</NavLink>
             {user.role === 'ADMIN' && <ShieldCheck className="hidden h-5 w-5 text-primary-600 sm:block" />}
           </div>
         </header>

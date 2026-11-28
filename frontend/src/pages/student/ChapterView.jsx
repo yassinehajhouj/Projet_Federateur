@@ -95,6 +95,8 @@ export default function ChapterView() {
           <article className="card whitespace-pre-wrap p-6 text-[15px] leading-relaxed">
             {chapter.content || <span className="text-ink-mute">L’enseignant n’a pas encore rédigé de contenu pour ce chapitre.</span>}
           </article>
+          {chapter.examples && <div className="card p-6"><p className="mb-2 font-semibold">Exemples pratiques</p><p className="whitespace-pre-wrap text-[15px] leading-relaxed text-ink-soft">{chapter.examples}</p></div>}
+          {chapter.exercises && <div className="card p-6"><p className="mb-2 font-semibold">Exercices</p><p className="whitespace-pre-wrap text-[15px] leading-relaxed text-ink-soft">{chapter.exercises}</p></div>}
           {chapter.documents?.length > 0 && (
             <div className="card p-5"><p className="mb-2 font-semibold">Documents du chapitre</p>
               <ul className="space-y-1 text-sm text-ink-soft">{chapter.documents.map((d) => <li key={d.id} className="flex items-center gap-2"><FileText className="h-4 w-4" />{d.original_name}</li>)}</ul></div>

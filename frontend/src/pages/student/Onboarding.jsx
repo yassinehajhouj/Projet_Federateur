@@ -5,7 +5,7 @@ import { authApi } from '../../api'
 import { errorMessage } from '../../api/client'
 import { ErrorBox, Notice, PageLoader, Spinner } from '../../components/ui'
 import { useAuth } from '../../context/AuthContext'
-import { DOMAINS, LEVELS } from '../../lib/labels'
+import { LEVELS, activeDomains } from '../../lib/labels'
 
 /** Formulaire de personnalisation : domaines d'intérêt + un niveau par domaine.
  *  Utilisé à la première connexion (obligatoire) et dans le profil (modification). */
@@ -43,7 +43,7 @@ export default function Onboarding({ embedded = false }) {
       </>}
       {embedded && <h2 className="text-lg font-bold">Mes domaines et niveaux</h2>}
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        {Object.entries(DOMAINS).map(([key, d]) => {
+        {activeDomains().map(([key, d]) => {
           const on = !!sel[key]
           return (
             <div key={key} className={`rounded-2xl border-2 p-4 transition ${on ? 'border-secondary-500 bg-secondary-50/40' : 'border-slate-100'}`}>

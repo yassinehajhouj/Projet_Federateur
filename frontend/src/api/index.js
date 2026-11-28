@@ -5,7 +5,7 @@ const d = (p) => p.then((r) => r.data)
 export const authApi = {
   register: (b) => d(api.post('/auth/register/', b)),
   login: (b) => d(api.post('/auth/login/', b)),
-  google: (credential) => d(api.post('/auth/google/', { credential })),
+  google: (credential, account_type) => d(api.post('/auth/google/', { credential, account_type })),
   resetRequest: (email) => d(api.post('/auth/password-reset/', { email })),
   resetConfirm: (b) => d(api.post('/auth/password-reset/confirm/', b)),
   me: () => d(api.get('/auth/me/')),
@@ -14,6 +14,11 @@ export const authApi = {
   savePreferences: (preferences) => d(api.put('/auth/me/preferences/', { preferences })),
   requestTeacher: (motivation) => d(api.post('/auth/teacher-requests/', { motivation })),
   myTeacherRequests: () => d(api.get('/auth/teacher-requests/')),
+  changePassword: (b) => d(api.post('/auth/me/password/', b)),
+  changeEmail: (b) => d(api.post('/auth/me/email/', b)),
+  uploadAvatar: (file) => { const fd = new FormData(); fd.append('avatar', file); return d(api.post('/auth/me/avatar/', fd, { headers: { 'Content-Type': 'multipart/form-data' } })) },
+  removeAvatar: () => d(api.delete('/auth/me/avatar/')),
+  deleteAccount: (password) => d(api.delete('/auth/me/', { data: { password } })),
   // admin
   users: (params) => d(api.get('/auth/admin/users/', { params })),
   createUser: (b) => d(api.post('/auth/admin/users/', b)),
@@ -25,7 +30,8 @@ export const authApi = {
 }
 
 export const learningApi = {
-  meta: () => d(api.get('/learning/meta/')),
+  meta: () => d(api.get('/learning/meta/', { params: { all: 1 } })),
+  reportCourse: (id, b) => d(api.post(`/learning/courses/${id}/reports/`, b)),
   catalog: (params) => d(api.get('/learning/courses/', { params })),
   course: (id) => d(api.get(`/learning/courses/${id}/`)),
   enroll: (id) => d(api.post(`/learning/courses/${id}/enroll/`)),
@@ -57,6 +63,17 @@ export const learningApi = {
   deleteDocument: (id) => d(api.delete(`/learning/manage/documents/${id}/`)),
   reindexDocument: (id) => d(api.post(`/learning/manage/documents/${id}/reindex/`)),
   adminStats: () => d(api.get('/learning/admin/stats/')),
+  rejectCourse: (id, note) => d(api.post(`/learning/manage/courses/${id}/reject/`, { note })),
+  reports: (status) => d(api.get('/learning/admin/reports/', { params: { status } })),
+  updateReport: (id, b) => d(api.patch(`/learning/admin/reports/${id}/`, b)),
+  domains: () => d(api.get('/learning/admin/domains/')),
+  saveDomain: (id, b) => d(id ? api.patch(`/learning/admin/domains/${id}/`, b) : api.post('/learning/admin/domains/', b)),
+  deleteDomain: (id) => d(api.delete(`/learning/admin/domains/${id}/`)),
+  levels: () => d(api.get('/learning/admin/levels/')),
+  saveLevel: (id, b) => d(api.patch(`/learning/admin/levels/${id}/`, b)),
+  categories: () => d(api.get('/learning/admin/categories/')),
+  saveCategory: (id, b) => d(id ? api.patch(`/learning/admin/categories/${id}/`, b) : api.post('/learning/admin/categories/', b)),
+  deleteCategory: (id) => d(api.delete(`/learning/admin/categories/${id}/`)),
 }
 
 export const aiApi = {
@@ -74,6 +91,7 @@ export const quizApi = {
   remediation: (attemptId) => d(api.post(`/quiz/attempts/${attemptId}/remediation`)),
   history: (chapter_id) => d(api.get('/quiz/history', { params: { chapter_id } })),
   stats: () => d(api.get('/quiz/admin/stats')),
+  courseReport: (courseId) => d(api.get(`/quiz/course-report/${courseId}`)),
 }
 
 export const recoApi = {
@@ -86,4 +104,5 @@ export const analyticsApi = {
   teacherOverview: () => d(api.get('/analytics/teacher/overview')),
   teacherCourse: (id) => d(api.get(`/analytics/teacher/courses/${id}`)),
   adminOverview: () => d(api.get('/analytics/admin/overview')),
+  adminActivity: () => d(api.get('/analytics/admin/activity')),
 }

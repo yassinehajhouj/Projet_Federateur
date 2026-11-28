@@ -5,9 +5,9 @@ import { learningApi } from '../../api'
 import { errorMessage } from '../../api/client'
 import { Badge, ErrorBox, Field, Modal, Notice, PageHeader, PageLoader, Spinner } from '../../components/ui'
 import { useAuth } from '../../context/AuthContext'
-import { DOMAINS, LEVELS, STATUS } from '../../lib/labels'
+import { DOMAINS, LEVELS, META, STATUS, activeDomains } from '../../lib/labels'
 
-const EMPTY = { title: '', description: '', objectives: '', domain: 'DATA', level: 'BEGINNER', keywords: '', duration_minutes: 60, teacher_name: '' }
+const EMPTY = { title: '', description: '', objectives: '', domain: 'DATA', level: 'BEGINNER', keywords: '', duration_minutes: 60, teacher_name: '', category: '' }
 const INDEX = { PENDING: ['Indexation…', 'bg-amber-50 text-amber-700'], INDEXED: ['Indexé (RAG)', 'bg-emerald-50 text-emerald-700'], FAILED: ['Échec', 'bg-red-50 text-red-600'] }
 
 export default function CourseEditor() {
@@ -31,7 +31,7 @@ export default function CourseEditor() {
   const load = useCallback(async () => {
     const c = await learningApi.manageGet(id)
     setCourse(c)
-    setForm({ title: c.title, description: c.description, objectives: c.objectives, domain: c.domain, level: c.level, keywords: (c.keywords || []).join(', '), duration_minutes: c.duration_minutes, teacher_name: c.teacher_name })
+    setForm({ title: c.title, description: c.description, objectives: c.objectives, domain: c.domain, level: c.level, keywords: (c.keywords || []).join(', '), duration_minutes: c.duration_minutes, teacher_name: c.teacher_name, category: c.category ?? '' })
   }, [id])
   useEffect(() => { if (!isNew) load().catch((e) => setError(errorMessage(e, 'Cours introuvable.'))).finally(() => setLoading(false)) }, [isNew, load])
 
@@ -83,6 +83,8 @@ export default function CourseEditor() {
           {course?.status !== 'DRAFT' && <button className="btn-ghost" onClick={() => status('draft', 'Repassé en brouillon.')}>Brouillon</button>}
           <button className="btn-danger" onClick={remove}><Trash2 className="h-4 w-4" /></button></>} />
       <ErrorBox>{error}</ErrorBox>{msg && <Notice tone="ok">{msg}</Notice>}
+      {course?.status === 'PENDING' && <Notice tone="warn">Ce cours est en attente de validation par un administrateur.</Notice>}
+      {course?.review_note && <Notice tone="warn"><b>Cours refusé par l’administrateur :</b> {course.review_note}</Notice>}
 
       <form onSubmit={save} className="card space-y-4 p-6">
         <h2 className="text-lg font-bold">Informations du cours</h2>
@@ -93,10 +95,13 @@ export default function CourseEditor() {
         <Field label="Description"><textarea className="input min-h-[90px]" value={form.description} onChange={set('description')} required /></Field>
         <Field label="Objectifs pédagogiques" hint="Un objectif par ligne."><textarea className="input min-h-[80px]" value={form.objectives} onChange={set('objectives')} /></Field>
         <div className="grid gap-4 sm:grid-cols-4">
-          <Field label="Domaine"><select className="input" value={form.domain} onChange={set('domain')}>{Object.entries(DOMAINS).map(([k, d]) => <option key={k} value={k}>{d.short}</option>)}</select></Field>
+          <Field label="Domaine"><select className="input" value={form.domain} onChange={set('domain')}>{[...activeDomains(), ...(DOMAINS[form.domain]?.active === false ? [[form.domain, DOMAINS[form.domain]]] : [])].map(([k, d]) => <option key={k} value={k}>{d.short}</option>)}</select></Field>
           <Field label="Niveau"><select className="input" value={form.level} onChange={set('level')}>{Object.entries(LEVELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
           <Field label="Durée estimée (min)"><input type="number" min="0" className="input" value={form.duration_minutes} onChange={set('duration_minutes')} /></Field>
           <Field label="Image"><input type="file" accept="image/*" className="input !p-2 text-xs" onChange={(e) => setImage(e.target.files?.[0] || null)} /></Field>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Catégorie"><select className="input" value={form.category} onChange={set('category')}><option value="">Aucune</option>{META.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
         </div>
         <Field label="Mots-clés" hint="Séparés par des virgules."><input className="input" value={form.keywords} onChange={set('keywords')} placeholder="linux, shell, permissions" /></Field>
         <button className="btn-primary" disabled={busy}>{busy ? <Spinner className="!h-4 !w-4 !text-white" /> : <Save className="h-4 w-4" />}Enregistrer {isNew ? 'le brouillon' : 'les modifications'}</button>
@@ -104,7 +109,7 @@ export default function CourseEditor() {
 
       {isNew ? <Notice>Enregistrez d’abord le cours pour ajouter des chapitres et importer des documents.</Notice> : (<>
         <section className="card p-6">
-          <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">Chapitres</h2><button className="btn-soft" onClick={() => setChapterModal({ title: '', content: '' })}><Plus className="h-4 w-4" />Ajouter un chapitre</button></div>
+          <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">Chapitres</h2><button className="btn-soft" onClick={() => setChapterModal({ title: '', content: '', examples: '', exercises: '' })}><Plus className="h-4 w-4" />Ajouter un chapitre</button></div>
           {course?.chapters?.length ? <ol className="space-y-2">{course.chapters.map((ch) => (
             <li key={ch.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 px-4 py-3">
               <span className="min-w-0 truncate text-sm"><b>{ch.order}.</b> {ch.title} <span className="text-xs text-ink-mute">· {ch.content ? `${ch.content.length} caractères` : 'sans contenu'}</span></span>
@@ -135,7 +140,9 @@ export default function CourseEditor() {
       <Modal open={!!chapterModal} onClose={() => setChapterModal(null)} title={chapterModal?.id ? 'Modifier le chapitre' : 'Nouveau chapitre'} wide>
         {chapterModal && <div className="space-y-4">
           <Field label="Titre"><input className="input" value={chapterModal.title} onChange={(e) => setChapterModal({ ...chapterModal, title: e.target.value })} required /></Field>
-          <Field label="Contenu du chapitre" hint="Ce texte sert de base à la lecture et à la génération des quiz."><textarea className="input min-h-[280px]" value={chapterModal.content} onChange={(e) => setChapterModal({ ...chapterModal, content: e.target.value })} /></Field>
+          <Field label="Contenu du chapitre" hint="Ce texte sert de base à la lecture et à la génération des quiz."><textarea className="input min-h-[220px]" value={chapterModal.content} onChange={(e) => setChapterModal({ ...chapterModal, content: e.target.value })} /></Field>
+          <Field label="Exemples pratiques"><textarea className="input min-h-[100px]" value={chapterModal.examples || ''} onChange={(e) => setChapterModal({ ...chapterModal, examples: e.target.value })} /></Field>
+          <Field label="Exercices" hint="Énoncés proposés à l’apprenant (utilisés aussi pour générer les quiz)."><textarea className="input min-h-[100px]" value={chapterModal.exercises || ''} onChange={(e) => setChapterModal({ ...chapterModal, exercises: e.target.value })} /></Field>
           <div className="flex justify-end gap-2"><button className="btn-ghost" onClick={() => setChapterModal(null)}>Annuler</button><button className="btn-primary" disabled={busy || !chapterModal.title.trim()} onClick={saveChapter}>Enregistrer</button></div>
         </div>}
       </Modal>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BarChart3, CheckCircle, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react'
+import { BarChart3, CheckCircle, EyeOff, Pencil, Plus, Trash2, XCircle } from 'lucide-react'
 import { learningApi } from '../../api'
 import { errorMessage } from '../../api/client'
 import { Badge, Empty, ErrorBox, PageHeader, PageLoader } from '../../components/ui'
@@ -41,6 +41,7 @@ export default function ManageCourses() {
               {user.role === 'ADMIN' && <td>{c.teacher_name}</td>}<td>{c.chapters_count}</td><td>{c.enrolled_count}</td>
               <td><Badge tone={STATUS[c.status]?.tone}>{STATUS[c.status]?.label}</Badge></td>
               <td className="pr-5"><div className="flex justify-end gap-1">
+                {(c.status === 'PENDING' && user.role === 'ADMIN') && <button title="Refuser (retour en brouillon)" className="btn-danger !p-2" onClick={() => { const note = window.prompt('Motif du refus (visible par l’enseignant) :'); if (note !== null) act(() => learningApi.rejectCourse(c.id, note)) }}><XCircle className="h-4 w-4" /></button>}
                 {(c.status === 'PENDING' && user.role === 'ADMIN') && <button title="Valider et publier" className="btn-soft !p-2" onClick={() => act(() => learningApi.setStatus(c.id, 'approve'))}><CheckCircle className="h-4 w-4" /></button>}
                 {c.status === 'PUBLISHED' ? <button title="Dépublier" className="btn-ghost !p-2" onClick={() => act(() => learningApi.setStatus(c.id, 'unpublish'))}><EyeOff className="h-4 w-4" /></button>
                   : c.status !== 'PENDING' && <button title="Publier" className="btn-ghost !p-2" onClick={() => act(() => learningApi.setStatus(c.id, 'publish'))}><CheckCircle className="h-4 w-4" /></button>}

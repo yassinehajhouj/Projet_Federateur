@@ -11,7 +11,7 @@ import AuthShell from './AuthShell'
 export default function Register() {
   const { user, register, google } = useAuth()
   const navigate = useNavigate()
-  const [f, setF] = useState({ last_name: '', first_name: '', email: '', password: '', password_confirm: '' })
+  const [f, setF] = useState({ last_name: '', first_name: '', email: '', password: '', password_confirm: '', account_type: 'USER' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v }))
@@ -28,12 +28,19 @@ export default function Register() {
     catch (err) { setError(errorMessage(err, 'Inscription impossible.')) } finally { setBusy(false) }
   }
   const onGoogle = async (credential) => {
-    try { navigate(homeFor(await google(credential)), { replace: true }) } catch (err) { setError(errorMessage(err)) }
+    try { navigate(homeFor(await google(credential, f.account_type)), { replace: true }) } catch (err) { setError(errorMessage(err)) }
   }
 
   return (
     <AuthShell title="Créer votre compte" subtitle="Rejoignez LearnTEA et personnalisez votre apprentissage."
       footer={<>Déjà inscrit ? <Link to="/login" className="font-semibold text-primary-600 hover:underline">Se connecter</Link></>}>
+      <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Type de compte">
+        {[['USER', 'Apprenant', 'Je veux suivre des cours'], ['TEACHER', 'Enseignant', 'Je veux publier des cours']].map(([v, t, d]) => (
+          <button key={v} type="button" role="radio" aria-checked={f.account_type === v} onClick={() => set('account_type')(v)}
+            className={`rounded-xl border-2 p-3 text-left transition ${f.account_type === v ? 'border-secondary-500 bg-secondary-50/50' : 'border-slate-100 hover:bg-slate-50'}`}>
+            <p className="text-sm font-semibold">{t}</p><p className="text-xs text-ink-soft">{d}</p>
+          </button>))}
+      </div>
       <GoogleButton onCredential={onGoogle} text="signup_with" />
       <div className="flex items-center gap-3 text-xs text-ink-mute"><span className="h-px flex-1 bg-slate-200" />ou avec votre e-mail<span className="h-px flex-1 bg-slate-200" /></div>
       <form onSubmit={submit} className="space-y-4">
